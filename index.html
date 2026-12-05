@@ -2,7 +2,6 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <meta http-equiv="refresh" content="0; url=./demo/">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Agente W - (Cyberpunk Edition)</title>
   <style>
@@ -17,9 +16,16 @@
       color: #e2e8f0;
       font-family: 'Segoe UI', system-ui, sans-serif;
       text-align: center;
+      padding: 20px;
+    }
+    .links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: center;
+      margin-top: 14px;
     }
     a {
-      margin-top: 14px;
       padding: 12px 24px;
       background: linear-gradient(135deg, #0ea5e9, #2563eb);
       color: #fff;
@@ -28,11 +34,26 @@
       font-weight: 800;
       letter-spacing: 1px;
     }
+    a.celu {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: #0f172a;
+    }
+    a.dl {
+      background: linear-gradient(135deg, #10b981, #059669);
+    }
   </style>
 </head>
 <body>
-  <h1>AGENTE W - by Dr Gen laboratories </h1>
+  <h1>AGENTE W - by Dr Gen laboratories</h1>
   <p>Cargando demo jugable...</p>
-  <a href="./demo/">▶ Jugar Agente W</a>
+  <div class="links">
+    <a href="./demo/">▶ Jugar Agente W (Escritorio)</a>
+    <a class="celu" href="./celu/">📱 Agente W (celu)</a>
+    <a class="dl" href="./descargar/">⬇️ Descargar Juego</a>
+  </div>
+  <script>
+    const isMobile = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0) || window.innerWidth < 820;
+    window.location.replace(isMobile ? './demo/?celu=1' : './demo/');
+  </script>
 </body>
 </html>
