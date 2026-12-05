@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<title>Agente W - Wonder Boy W (Cyberpunk Edition)</title>
+<title>Agente W</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
   html, body {
@@ -1278,15 +1278,13 @@ let touchControlsEnabled = isTouchDevice || forceCeluParam;
 
 function applyEditionBranding() {
   const isCelu = touchControlsEnabled || forceCeluParam;
-  document.title = isCelu
-    ? 'Agente W (celu) - Wonder Boy W (Cyberpunk Edition)'
-    : 'Agente W - Wonder Boy W (Cyberpunk Edition)';
+  document.title = isCelu ? 'Agente W (Celu)' : 'Agente W';
   const topBadge = document.querySelector('.opening-top-badge');
-  if (topBadge) topBadge.innerText = isCelu ? '🎬 OPENING • AGENTE W (CELU)' : '🎬 OPENING • AGENTE W';
+  if (topBadge) topBadge.innerText = isCelu ? '🎬 OPENING • AGENTE W (Celu)' : '🎬 OPENING • AGENTE W';
   const logoEl = document.querySelector('.opening-title-logo');
-  if (logoEl) logoEl.innerText = isCelu ? 'AGENTE W (CELU)' : 'AGENTE W';
+  if (logoEl) logoEl.innerText = isCelu ? 'AGENTE W (Celu)' : 'AGENTE W';
   const hudLbl = document.getElementById('player-hud-label');
-  if (hudLbl) hudLbl.innerText = isCelu ? 'AGENTE W (CELU)' : 'AGENTE W (JUGADOR)';
+  if (hudLbl) hudLbl.innerText = isCelu ? 'AGENTE W (Celu)' : 'AGENTE W (JUGADOR)';
 }
 
 function syncTouchControlsVisibility() {
