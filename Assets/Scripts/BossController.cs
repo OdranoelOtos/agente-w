@@ -2,7 +2,7 @@ using UnityEngine;
 using UnityEngine.UI;
 
 /// <summary>
-/// Sistema base para los Jefes Finales (Bosses) de cada nivel en Wonder Boy W.
+/// Sistema base para los Jefes Finales (Bosses) de cada nivel en Agente W.
 /// Administra fases de combate, barra de vida de jefe, técnicas shinobi y transición de victoria.
 /// </summary>
 public class BossController : MonoBehaviour {
