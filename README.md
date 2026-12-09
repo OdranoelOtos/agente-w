@@ -16,7 +16,13 @@
 
 ## Acerca de Agente W
 
-**Agente W** es un juego arcade de desplazamiento lateral ambientado en azoteas cyberpunk bajo lluvia de neón. Incluye cinemática principal de apertura, presentación animada de **Rivales**, combate fluido con combos de puños, patadas, shurikens y volteretas aéreas, controles táctiles dedicados para celular y modo portátil offline autocontenido en un único HTML.
+**Agente W** es un juego arcade de desplazamiento lateral ambientado en 4 escenarios alternados (**Terminal de Trenes**, **Aeropuerto**, **Terminal de Barcos** y **Cyberpunk**) con ciclo progresivo de iluminación (**Mañana**, **Tarde** y **Noche**). Incluye cinemática principal de apertura, presentación animada de **Rivales**, **Selección de Agentes** (`W`, `Agente J`, `Agente Z` y `Genesis`), combate fluido con combos de puños, patadas, shurikens y volteretas aéreas, controles táctiles dedicados para celular y modo portátil offline autocontenido en un único HTML.
+
+### Agentes Jugables
+- **Agente W:** Velocidad, salto, doble salto con voltereta aérea, puño, patada y shuriken estándar (`100 HP`). Desbloqueado desde el inicio.
+- **Agente J:** Sprite `+25%`, caminata pesada, saltos simples sin volteretas ni ataques cuerpo a cuerpo en el aire, shurikens en parábola, piñas y patadas bajas (`40`/`50` daño), `50%` menos daño recibido y giro en el suelo (`2x ↓`). Desbloqueable al derrotar a **Sabueso** (`Nivel 001`). Inefectivo contra Dr. Gen.
+- **Agente Z:** `+25%` más de velocidad y lanza dos shurikens simultáneos a distintas alturas (`100 HP`). Desbloqueable tras completar la **1.ª ronda de villanos**. Inefectivo contra Dr. Gen.
+- **Genesis:** Mismos movimientos y ataques que Agente Z con velocidad estándar (`4.3 / 8.0`). Desbloqueable tras completar la **3.ª ronda de villanos**. Ante **Dr. Gen**, él camina hacia ella, se arrodilla y se rinde (`"No puedo pelear contra mi hija"`).
 
 ### Enlaces rápidos de juego
 - **Versión Escritorio (`Agente W`):** https://odranoelotos.github.io/agente-w/demo/
