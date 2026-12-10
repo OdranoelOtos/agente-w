@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<title>Agente W — Selección de Agentes</title>
+<title>Agente W — Selección de Agentes y Villanos</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
   html, body {
@@ -535,14 +535,179 @@
     background: rgba(6, 78, 59, 0.75);
     color: #6ee7b7;
   }
-  .agent-cards-grid {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 12px;
-    margin: 10px 0;
+  .faction-tabs {
+    display: flex;
+    gap: 8px;
+    margin: 6px 0 4px;
+  }
+  .faction-tab-btn {
+    padding: 5px 14px;
+    font-size: 11px;
+    font-weight: 900;
+    border-radius: 999px;
+    border: 1.5px solid #475569;
+    background: rgba(15, 23, 42, 0.85);
+    color: #94a3b8;
+    cursor: pointer;
+    letter-spacing: 0.8px;
+    transition: all 0.14s ease;
+  }
+  .faction-tab-btn.active.agents {
+    border-color: #38bdf8;
+    background: rgba(14, 165, 233, 0.22);
+    color: #e0f2fe;
+    box-shadow: 0 0 12px rgba(56, 189, 248, 0.35);
+  }
+  .faction-tab-btn.active.villains {
+    border-color: #ef4444;
+    background: rgba(239, 68, 68, 0.22);
+    color: #fee2e2;
+    box-shadow: 0 0 12px rgba(239, 68, 68, 0.35);
+  }
+  .faction-tab-btn.all.active {
+    background: linear-gradient(135deg, rgba(0,229,255,0.22), rgba(255,61,113,0.22));
+    border-color: #00e5ff;
+    color: #fff;
+    box-shadow: 0 0 14px rgba(0,229,255,0.28);
+  }
+  .agent-carousel-stage {
+    position: relative;
     flex: 1;
+    min-height: 356px;
+    perspective: 1180px;
+    transform-style: preserve-3d;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: visible;
+    margin: 4px 0;
+  }
+  .carousel-spotlight-glow {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 268px;
+    height: 352px;
+    margin: -176px 0 0 -134px;
+    border-radius: 26px;
+    pointer-events: none;
+    transform: translate3d(0, 0, 74px);
+    background: radial-gradient(circle at 50% 42%, rgba(0,229,255,0.28), rgba(0,229,255,0.06) 62%, transparent 76%);
+    box-shadow: 0 0 46px rgba(0,229,255,0.28);
+    transition: background 0.25s, box-shadow 0.25s;
+  }
+  .agent-cards-grid {
+    position: relative;
+    width: 100%;
+    height: 344px;
+    transform-style: preserve-3d;
+    display: block;
+    margin: 0;
     min-height: 0;
   }
+  .agent-cards-grid .agent-card {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 214px;
+    height: 326px;
+    margin: -163px 0 0 -107px;
+    padding: 10px 12px 10px;
+    overflow: visible;
+    backface-visibility: hidden;
+    transform-origin: center center;
+    transition: border-color 0.22s, box-shadow 0.22s, filter 0.22s;
+    will-change: transform, opacity;
+  }
+  .agent-cards-grid .agent-card-top,
+  .agent-cards-grid .agent-name,
+  .agent-cards-grid .agent-stats {
+    position: relative;
+    z-index: 4;
+  }
+  .agent-cards-grid .agent-name {
+    margin-bottom: 5px;
+    line-height: 1.15;
+  }
+  .agent-cards-grid .agent-stats {
+    margin-top: auto;
+    margin-bottom: 0;
+    gap: 5px;
+    width: 100%;
+  }
+  .agent-cards-grid .agent-stat-row {
+    grid-template-columns: 28px 1fr;
+    gap: 7px;
+    font-size: 10px;
+    line-height: 1;
+  }
+  .agent-cards-grid .agent-stat-track {
+    height: 7px;
+  }
+  .agent-cards-grid .agent-portrait-box {
+    height: 192px;
+    overflow: visible;
+    margin-bottom: 6px;
+    z-index: 2;
+  }
+  .agent-cards-grid .agent-portrait-box img {
+    height: 208px;
+    width: auto;
+    max-width: 248px;
+    object-fit: contain;
+    display: block;
+    pointer-events: none;
+    position: relative;
+    z-index: 3;
+    filter: drop-shadow(0 12px 20px rgba(0,0,0,0.72));
+    transition: transform 0.24s ease, height 0.24s ease, filter 0.24s ease;
+  }
+  .agent-cards-grid .agent-card.selected .agent-portrait-box img {
+    height: 226px;
+    max-width: 268px;
+    transform: translateY(-12px) scale(1.05);
+    filter: drop-shadow(0 16px 26px rgba(0,0,0,0.82)) drop-shadow(0 0 14px var(--agent-accent, rgba(0,229,255,0.45)));
+  }
+  .agent-cards-grid .agent-card.selected {
+    border-width: 2px;
+    border-color: var(--agent-accent, #00e5ff);
+    box-shadow: 0 22px 46px rgba(0,0,0,0.75), 0 0 28px var(--agent-accent, rgba(0,229,255,0.68));
+    filter: brightness(1.06);
+  }
+  .agent-cards-grid .agent-card:not(.selected) {
+    filter: brightness(0.84) saturate(0.92);
+  }
+  .agent-cards-grid .agent-card:not(.selected):hover {
+    filter: brightness(1.05);
+    border-color: rgba(255,255,255,0.52);
+  }
+  .carousel-nav-btn {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%) translateZ(180px);
+    z-index: 260;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 1px solid rgba(0,229,255,0.45);
+    background: rgba(11,16,32,0.82);
+    color: #fff;
+    font-size: 18px;
+    font-weight: 800;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.55);
+    transition: transform 0.15s, background 0.15s, border-color 0.15s;
+  }
+  .carousel-nav-btn:hover {
+    background: rgba(0,229,255,0.22);
+    border-color: #00e5ff;
+    transform: translateY(-50%) translateZ(180px) scale(1.08);
+  }
+  .carousel-nav-btn.prev { left: 8px; }
+  .carousel-nav-btn.next { right: 8px; }
   .agent-card {
     position: relative;
     display: flex;
@@ -995,16 +1160,25 @@
   <div id="banner"></div>
   <div id="audio-prompt">🔊 Haz clic o pulsa una tecla para música arcade de Agente W y sonido</div>
 
-  <div id="agent-select-overlay" aria-label="Selección de Agente">
+  <div id="agent-select-overlay" aria-label="Selección de Personaje">
     <div class="agent-sel-header">
       <div>
-        <div class="agent-sel-title">👥 SELECCIÓN DE AGENTE — RAMA PARALELA</div>
-        <div class="agent-sel-sub">Disponible tras las cinemáticas iniciales • Usa ← → o clic para elegir</div>
+        <div class="agent-sel-title">Selección de Personaje</div>
       </div>
       <button id="btn-lab-unlock-agents" type="button" class="agent-lab-pill">🔓 MODO LAB: DESBLOQUEAR TODOS (Z / J / GENESIS)</button>
     </div>
 
-    <div id="agent-cards-grid" class="agent-cards-grid"></div>
+    <div class="faction-tabs">
+      <button id="tab-faction-all" class="faction-tab-btn all active" type="button">🌐 TODOS (9)</button>
+      <button id="tab-faction-agents" class="faction-tab-btn agents" type="button">🛡️ AGENTES (4)</button>
+      <button id="tab-faction-villains" class="faction-tab-btn villains" type="button">💀 VILLANOS (5)</button>
+    </div>
+    <div id="agent-carousel-stage" class="agent-carousel-stage">
+      <div id="carousel-spotlight-glow" class="carousel-spotlight-glow"></div>
+      <div id="agent-cards-grid" class="agent-cards-grid"></div>
+      <button id="carousel-prev-btn" class="carousel-nav-btn prev" type="button" aria-label="Anterior">◀</button>
+      <button id="carousel-next-btn" class="carousel-nav-btn next" type="button" aria-label="Siguiente">▶</button>
+    </div>
 
     <div class="agent-sel-footer">
       <div id="agent-select-msg">Agente W listo para desplegar en Nivel 0.</div>
@@ -1334,7 +1508,26 @@ const LEVEL_META = [
   { code: 'NIVEL 1',   boss: 'DOCTOR GEN', display: 'Doctor Gen', fight1: 'FASE 1: COMBATE ESPEJO TÁCTICO',                            fight2: 'FASE 2: MODO FURIA - AGILIDAD TOTAL',              goQuote: '👨‍🔬 Doctor Gen: "¡Nadie puede detener al Doctor Gen!"' }
 ];
 
+const LEVEL_META_VILLAINS = [
+  { code: 'NIVEL 0',   boss: 'GENESIS',   display: 'Genesis',   fight1: 'FASE 1: GENESIS EN ESCENA (DOBLE SHURIKEN / VOLTERETA)',    fight2: 'FASE 2: FURIA TÁCTICA DE GENESIS',                 goQuote: '💚 Genesis: "¡Nadie pasa sobre la hija del Dr. Gen!"' },
+  { code: 'NIVEL 01',  boss: 'AGENTE J',  display: 'Agente J',  fight1: 'FASE 1: AGENTE J TANQUE (+25% TAMAÑO / 50% BLINDAJE)',       fight2: 'FASE 2: GOLPES PESADOS DE AGENTE J',               goQuote: '🟠 Agente J: "¡Demasiado blindaje para un villano!"' },
+  { code: 'NIVEL 00',  boss: 'AGENTE Z',  display: 'Agente Z',  fight1: 'FASE 1: AGENTE Z VELOZ (+25% VEL / DOBLE SHURIKEN)',        fight2: 'FASE 2: RÁFAGA IMPARABLE DE AGENTE Z',             goQuote: '🟣 Agente Z: "¡Ni siquiera pudiste seguir mi ritmo!"' },
+  { code: 'NIVEL 001', boss: 'AGENTE W',  display: 'Agente W',  fight1: 'JEFE FINAL: AGENTE W (COMBATE COMPLETO Y VOLTERETAS)',      fight2: 'FASE 2: MODO LEYENDA DE AGENTE W',                 goQuote: '⚡ Agente W: "¡La misión sigue bajo control de Agente W!"' }
+];
+
+function isPlayingVillain() {
+  return typeof getAgentSpec === 'function' && getAgentSpec(selectedAgentId).faction === 'villain';
+}
+function getActiveHeroBossId() {
+  if (!isPlayingVillain()) return null;
+  if (currentLevel === 0) return 'genesis';
+  if (currentLevel === 1) return 'j';
+  if (currentLevel === 2) return 'z';
+  return 'w';
+}
+
 function getLevelMeta() {
+  if (isPlayingVillain()) return LEVEL_META_VILLAINS[currentLevel] || LEVEL_META_VILLAINS[3];
   return LEVEL_META[currentLevel] || LEVEL_META[0];
 }
 function isDivanLevel()   { return currentLevel === 0; }
@@ -1454,6 +1647,7 @@ const AGENTS_ROSTER = [
   },
   {
     id: 'genesis',
+    faction: 'agent',
     code: 'GENESIS',
     name: 'Genesis',
     role: 'Hija del Dr. Gen (Movimientos Z / Vel. Estándar)',
@@ -1473,6 +1667,131 @@ const AGENTS_ROSTER = [
       canRun: true, canJump: true, canAirFlip: true, noAirAttacks: false,
       canClimbMidPlatforms: false, canGroundRoll: false,
       twoFistHammer: false, damageTakenMul: 1.0
+    }
+  },
+  {
+    id: 'divan',
+    faction: 'villain',
+    code: 'DIVAN',
+    name: 'Divan',
+    role: 'Villano Nivel 0 (Shuriken Parabólico)',
+    accent: '#facc15',
+    letter: 'D',
+    unlockedByDefault: false,
+    unlockHint: 'Derrota a DIVAN en el Nivel 0 (o activa Modo Lab)',
+    hasCustomArt: true,
+    portraitKey: 'divanIdle',
+    stats: { vel: 80, str: 74, jmp: 80, shu: 88 },
+    specialLabel: 'Lanza shurikens en parábola • Puño rápido • Salto simple sin voltereta • Desafía a Genesis → J → Z → W.',
+    profile: {
+      walkSpeed: 4.3, runSpeed: 8.0, jumpPower: -14.0, maxHp: 100,
+      maxShurikens: 60, shurikenCooldown: 24, shurikenSpeed: 9.8, shurikenDamage: 25,
+      punchDamage: 20, kickDamage: 20, meleeReachMul: 1.0,
+      doubleShuriken: false, parabolicShuriken: true, kickAsPunch: true,
+      canRun: true, canJump: true, canAirFlip: false, noAirAttacks: false,
+      canClimbMidPlatforms: false, canGroundRoll: false,
+      twoFistHammer: false, damageTakenMul: 1.0
+    }
+  },
+  {
+    id: 'pantera',
+    faction: 'villain',
+    code: 'PANTERA',
+    name: 'Pantera',
+    role: 'Villano Nivel 01 (Embestida Invulnerable)',
+    accent: '#fb923c',
+    letter: 'P',
+    unlockedByDefault: false,
+    unlockHint: 'Derrota a PANTERA en el Nivel 01 (o activa Modo Lab)',
+    hasCustomArt: true,
+    portraitKey: 'panteraIdle',
+    stats: { vel: 85, str: 90, jmp: 78, shu: 72 },
+    specialLabel: 'Puño, patada y puño con salto • Embestida invulnerable con E / Q o 2x Adelante (26 daño) • Shurikens en parábola hasta media pantalla.',
+    profile: {
+      walkSpeed: 4.3, runSpeed: 8.0, jumpPower: -14.0, maxHp: 100,
+      maxShurikens: 60, shurikenCooldown: 24, shurikenSpeed: 6.8, shurikenDamage: 22,
+      punchDamage: 18, kickDamage: 22, meleeReachMul: 1.1,
+      doubleShuriken: false, parabolicShuriken: true,
+      parabolicVy: -8.0, parabolicGravity: 0.30, parabolicMaxRange: 480, parabolicLife: 74,
+      hasChargeDash: true, hasJumpPunch: true,
+      canRun: true, canJump: true, canAirFlip: false, noAirAttacks: false,
+      canClimbMidPlatforms: false, canGroundRoll: false,
+      twoFistHammer: false, damageTakenMul: 1.0
+    }
+  },
+  {
+    id: 'mono',
+    faction: 'villain',
+    code: 'MONO',
+    name: 'Mono',
+    role: 'Villano Nivel 00 (Invulnerable en el Aire)',
+    accent: '#38bdf8',
+    letter: 'M',
+    unlockedByDefault: false,
+    unlockHint: 'Derrota a MONO en el Nivel 00 (o activa Modo Lab)',
+    hasCustomArt: true,
+    portraitKey: 'monoIdle',
+    stats: { vel: 80, str: 84, jmp: 92, shu: 72 },
+    specialLabel: 'Invulnerable mientras está en el aire • Puños en tierra y saltos con patada aérea (24 daño) • Shurikens en parábola hasta media pantalla.',
+    profile: {
+      walkSpeed: 4.3, runSpeed: 8.0, jumpPower: -14.0, maxHp: 100,
+      maxShurikens: 60, shurikenCooldown: 24, shurikenSpeed: 6.8, shurikenDamage: 22,
+      punchDamage: 18, kickDamage: 24, meleeReachMul: 1.12,
+      doubleShuriken: false, parabolicShuriken: true,
+      parabolicVy: -8.0, parabolicGravity: 0.30, parabolicMaxRange: 480, parabolicLife: 74,
+      airInvulnerable: true, jumpKickOnKick: true,
+      canRun: true, canJump: true, canAirFlip: false, noAirAttacks: false,
+      canClimbMidPlatforms: false, canGroundRoll: false,
+      twoFistHammer: false, damageTakenMul: 1.0
+    }
+  },
+  {
+    id: 'sabueso',
+    faction: 'villain',
+    code: 'SABUESO',
+    name: 'Sabueso',
+    role: 'Villano Nivel 001 (Caza Veloz)',
+    accent: '#ef4444',
+    letter: 'S',
+    unlockedByDefault: false,
+    unlockHint: 'Derrota a SABUESO en el Nivel 001 (o activa Modo Lab)',
+    hasCustomArt: true,
+    portraitKey: 'sabuesoIdle',
+    stats: { vel: 100, str: 82, jmp: 82, shu: 72 },
+    specialLabel: 'Alta velocidad en carrera (5.4 / 9.4) • Ataques rápidos de puño (18) y patada (22) • Shurikens en parábola hasta media pantalla.',
+    profile: {
+      walkSpeed: 5.4, runSpeed: 9.4, jumpPower: -13.6, maxHp: 100,
+      maxShurikens: 60, shurikenCooldown: 24, shurikenSpeed: 6.8, shurikenDamage: 22,
+      punchDamage: 18, kickDamage: 22, meleeReachMul: 1.1,
+      doubleShuriken: false, parabolicShuriken: true,
+      parabolicVy: -8.0, parabolicGravity: 0.30, parabolicMaxRange: 480, parabolicLife: 74,
+      canRun: true, canJump: true, canAirFlip: false, noAirAttacks: false,
+      canClimbMidPlatforms: false, canGroundRoll: false,
+      twoFistHammer: false, damageTakenMul: 1.0
+    }
+  },
+  {
+    id: 'snake',
+    faction: 'villain',
+    code: 'SNAKE',
+    name: 'Snake',
+    role: 'Villano Nivel 002 (Espejo Táctico / 50% Blindaje)',
+    accent: '#a855f7',
+    letter: 'K',
+    unlockedByDefault: false,
+    unlockHint: 'Derrota a SNAKE en el Nivel 002 (o activa Modo Lab)',
+    hasCustomArt: true,
+    portraitKey: 'snakeIdle',
+    stats: { vel: 80, str: 85, jmp: 80, shu: 85 },
+    specialLabel: 'Domina todos los ataques y volteretas de Agente W • Recibe solo el 50% del daño por golpe o impacto.',
+    profile: {
+      walkSpeed: 4.3, runSpeed: 8.0, jumpPower: -14.0, maxHp: 100,
+      maxShurikens: 60, shurikenCooldown: 18, shurikenSpeed: 15, shurikenDamage: 25,
+      punchDamage: 20, kickDamage: 25, meleeReachMul: 1.0,
+      doubleShuriken: false, parabolicShuriken: false,
+      canRun: true, canJump: true, canAirFlip: true, noAirAttacks: false,
+      canClimbMidPlatforms: false, canGroundRoll: false,
+      twoFistHammer: false, damageTakenMul: 0.5
     }
   }
 ];
@@ -1500,6 +1819,11 @@ function saveUnlockedAgentsSet() {
 }
 
 let unlockedAgents = loadUnlockedAgentsSet();
+let activeFactionTab = 'all';
+let carouselOrbitDeg = 0;
+let carouselHoverPaused = false;
+let cardCarouselState = {};
+let lastCarouselTransforms = {};
 let labUnlockAllAgents = (() => {
   try {
     return window.localStorage ? window.localStorage.getItem(AGENTS_LAB_ALL_KEY) === '1' : false;
@@ -1530,56 +1854,179 @@ function unlockAgent(id) {
 
 if (!isAgentUnlocked(selectedAgentId)) selectedAgentId = 'w';
 
+function getVisibleRosterList() {
+  if (activeFactionTab === 'all') return AGENTS_ROSTER.slice();
+  return AGENTS_ROSTER.filter(a => (a.faction || 'agent') === activeFactionTab);
+}
+
+function setFactionTab(tab) {
+  activeFactionTab = (tab === 'villain' || tab === 'agent') ? tab : 'all';
+  const visible = getVisibleRosterList();
+  if (visible.length && !visible.some(a => a.id === selectedAgentId)) {
+    selectedAgentId = visible[0].id;
+  }
+  renderAgentSelectGrid();
+}
+
+function stepCarouselSelection(delta) {
+  const list = getVisibleRosterList();
+  if (!list.length) return;
+  const idx = Math.max(0, list.findIndex(a => a.id === selectedAgentId));
+  const next = list[(idx + delta + list.length) % list.length];
+  if (next) selectAgentCard(next.id);
+}
+
+function animateCharacterCarousel3D(snapImmediate) {
+  const grid = document.getElementById('agent-cards-grid');
+  if (!grid) return;
+  const cards = Array.from(grid.querySelectorAll('.agent-card'));
+  if (!cards.length) return;
+
+  if (!snapImmediate) {
+    const speed = carouselHoverPaused ? 0.14 : 0.44;
+    carouselOrbitDeg = (carouselOrbitDeg + speed) % 360;
+  }
+
+  const unselectedCards = cards.filter(c => c.getAttribute('data-agent-id') !== selectedAgentId);
+  const ringCount = unselectedCards.length;
+  const rx = ringCount <= 4 ? 275 : 326;
+  const rz = ringCount <= 4 ? 124 : 152;
+  const zOffset = -112;
+  const ease = snapImmediate ? 1 : 0.16;
+  lastCarouselTransforms = {};
+
+  cards.forEach(card => {
+    const id = card.getAttribute('data-agent-id');
+    const isSel = id === selectedAgentId;
+    let tx = 0, ty = -8, tz = 122, sc = 1.12, rotY = 0, op = 1;
+    if (!isSel) {
+      const rIdx = Math.max(0, unselectedCards.indexOf(card));
+      const angleDeg = carouselOrbitDeg + (ringCount > 0 ? (rIdx / ringCount) * 360 : 0);
+      const rad = (angleDeg * Math.PI) / 180;
+      const depthNorm = (Math.cos(rad) + 1) * 0.5;
+      tx = Math.sin(rad) * rx;
+      tz = zOffset + Math.cos(rad) * rz;
+      ty = Math.cos(rad) * 14;
+      sc = 0.64 + depthNorm * 0.24;
+      rotY = -Math.sin(rad) * 26;
+      op = 0.56 + depthNorm * 0.38;
+    }
+
+    const prev = cardCarouselState[id];
+    const st = (!prev || snapImmediate)
+      ? { x: tx, y: ty, z: tz, sc, rotY, op }
+      : {
+          x: prev.x + (tx - prev.x) * ease,
+          y: prev.y + (ty - prev.y) * ease,
+          z: prev.z + (tz - prev.z) * ease,
+          sc: prev.sc + (sc - prev.sc) * ease,
+          rotY: prev.rotY + (rotY - prev.rotY) * ease,
+          op: prev.op + (op - prev.op) * ease
+        };
+    cardCarouselState[id] = st;
+
+    const zIdx = isSel ? 200 : Math.max(10, Math.round(100 + st.z * 0.4));
+    card.style.transform = `translate3d(${st.x.toFixed(1)}px, ${st.y.toFixed(1)}px, ${st.z.toFixed(1)}px) rotateY(${st.rotY.toFixed(1)}deg) scale(${st.sc.toFixed(3)})`;
+    card.style.opacity = st.op.toFixed(3);
+    card.style.zIndex = String(zIdx);
+    lastCarouselTransforms[id] = {
+      x: Number(st.x.toFixed(1)),
+      y: Number(st.y.toFixed(1)),
+      z: Number(st.z.toFixed(1)),
+      sc: Number(st.sc.toFixed(3)),
+      rotY: Number(st.rotY.toFixed(1)),
+      op: Number(st.op.toFixed(3)),
+      zIndex: zIdx,
+      selected: isSel
+    };
+  });
+}
+
 function renderAgentSelectGrid() {
   const grid = document.getElementById('agent-cards-grid');
   const labBtn = document.getElementById('btn-lab-unlock-agents');
   const msgEl = document.getElementById('agent-select-msg');
   const confirmBtn = document.getElementById('btn-confirm-agent');
+  const tabAllBtn = document.getElementById('tab-faction-all');
+  const tabAgBtn = document.getElementById('tab-faction-agents');
+  const tabVilBtn = document.getElementById('tab-faction-villains');
+  const spotGlow = document.getElementById('carousel-spotlight-glow');
   if (!grid) return;
+
+  if (tabAllBtn) {
+    const totCount = AGENTS_ROSTER.filter(a => isAgentUnlocked(a.id)).length;
+    tabAllBtn.classList.toggle('active', activeFactionTab === 'all');
+    tabAllBtn.innerText = `🌐 TODOS (${totCount}/${AGENTS_ROSTER.length})`;
+  }
+  if (tabAgBtn) {
+    const agCount = AGENTS_ROSTER.filter(a => (a.faction || 'agent') === 'agent' && isAgentUnlocked(a.id)).length;
+    tabAgBtn.classList.toggle('active', activeFactionTab === 'agent');
+    tabAgBtn.innerText = `🛡️ AGENTES (${agCount}/4)`;
+  }
+  if (tabVilBtn) {
+    const vilCount = AGENTS_ROSTER.filter(a => a.faction === 'villain' && isAgentUnlocked(a.id)).length;
+    tabVilBtn.classList.toggle('active', activeFactionTab === 'villain');
+    tabVilBtn.innerText = `💀 VILLANOS (${vilCount}/5)`;
+  }
 
   if (labBtn) {
     labBtn.classList.toggle('unlocked-all', labUnlockAllAgents);
     labBtn.innerText = labUnlockAllAgents
       ? '🔓 MODO LAB: TODOS DESBLOQUEADOS (CLIC PARA BLOQUEO REAL)'
-      : '🔒 MODO LAB: DESBLOQUEAR TODOS (Z / J / GENESIS)';
+      : '🔒 MODO LAB: DESBLOQUEAR TODOS (AGENTES + VILLANOS)';
   }
 
-  grid.innerHTML = AGENTS_ROSTER.map((agent, idx) => {
-    const unlocked = isAgentUnlocked(agent.id);
-    const isSel = agent.id === selectedAgentId;
-    const portraitAsset = agent.portraitKey ? assets[agent.portraitKey] : null;
-    const portraitHtml = agent.hasCustomArt && portraitAsset && portraitAsset.src
-      ? `<img src="${portraitAsset.src}" alt="${agent.name}" />`
-      : `<div class="agent-placeholder-emblem">
-           <div class="agent-emblem-letter">${agent.letter}</div>
-           <div class="agent-pending-note">ESPERANDO APARIENCIA</div>
-         </div>`;
-    return `
-      <div class="agent-card ${isSel ? 'selected' : ''} ${unlocked ? '' : 'locked'}" data-agent-id="${agent.id}" style="--agent-accent: ${agent.accent};">
-        <div class="agent-card-top">
-          <span class="agent-code-badge">[${idx + 1}] ${agent.code}</span>
-          <span class="agent-lock-tag ${unlocked ? 'ready' : ''}">${unlocked ? 'LISTO' : 'BLOQUEADO'}</span>
-        </div>
-        <div class="agent-portrait-box">${portraitHtml}</div>
-        <div class="agent-name">${agent.name}</div>
-        <div class="agent-role">${agent.role}</div>
-        <div class="agent-stats">
-          <div class="agent-stat-row"><span>VEL</span><div class="agent-stat-track"><div class="agent-stat-fill" style="width:${agent.stats.vel}%"></div></div></div>
-          <div class="agent-stat-row"><span>FUE</span><div class="agent-stat-track"><div class="agent-stat-fill" style="width:${agent.stats.str}%"></div></div></div>
-          <div class="agent-stat-row"><span>SAL</span><div class="agent-stat-track"><div class="agent-stat-fill" style="width:${agent.stats.jmp}%"></div></div></div>
-          <div class="agent-stat-row"><span>SHU</span><div class="agent-stat-track"><div class="agent-stat-fill" style="width:${agent.stats.shu}%"></div></div></div>
-        </div>
-        <div class="agent-special-box">${unlocked ? agent.specialLabel : '🔒 ' + agent.unlockHint}</div>
-      </div>`;
-  }).join('');
+  const visibleList = getVisibleRosterList();
+  const cardsKey = activeFactionTab + ':' + visibleList.map(a => a.id + (isAgentUnlocked(a.id) ? '1' : '0')).join(',');
+  const needsRebuild = grid.getAttribute('data-cards-key') !== cardsKey;
+  if (needsRebuild) {
+    grid.setAttribute('data-cards-key', cardsKey);
+    grid.innerHTML = visibleList.map((agent, idx) => {
+      const unlocked = isAgentUnlocked(agent.id);
+      const isSel = agent.id === selectedAgentId;
+      const portraitAsset = agent.portraitKey ? assets[agent.portraitKey] : null;
+      const portraitHtml = agent.hasCustomArt && portraitAsset && portraitAsset.src
+        ? `<img src="${portraitAsset.src}" alt="${agent.name}" />`
+        : `<div class="agent-placeholder-emblem">
+             <div class="agent-emblem-letter">${agent.letter}</div>
+             <div class="agent-pending-note">ESPERANDO APARIENCIA</div>
+           </div>`;
+      return `
+        <div class="agent-card ${isSel ? 'selected' : ''} ${unlocked ? '' : 'locked'}" data-agent-id="${agent.id}" style="--agent-accent: ${agent.accent};">
+          <div class="agent-card-top">
+            <span class="agent-code-badge">[${idx + 1}] ${agent.code}</span>
+            <span class="agent-lock-tag ${unlocked ? 'ready' : ''}">${unlocked ? 'LISTO' : 'BLOQUEADO'}</span>
+          </div>
+          <div class="agent-portrait-box">${portraitHtml}</div>
+          <div class="agent-name">${agent.name}</div>
+          <div class="agent-stats">
+            <div class="agent-stat-row"><span>VEL</span><div class="agent-stat-track"><div class="agent-stat-fill" style="width:${agent.stats.vel}%"></div></div></div>
+            <div class="agent-stat-row"><span>FUE</span><div class="agent-stat-track"><div class="agent-stat-fill" style="width:${agent.stats.str}%"></div></div></div>
+            <div class="agent-stat-row"><span>SAL</span><div class="agent-stat-track"><div class="agent-stat-fill" style="width:${agent.stats.jmp}%"></div></div></div>
+            <div class="agent-stat-row"><span>SHU</span><div class="agent-stat-track"><div class="agent-stat-fill" style="width:${agent.stats.shu}%"></div></div></div>
+          </div>
+        </div>`;
+    }).join('');
 
-  grid.querySelectorAll('.agent-card').forEach(card => {
-    card.addEventListener('click', (e) => {
-      e.stopPropagation();
-      const id = card.getAttribute('data-agent-id');
-      selectAgentCard(id);
+    grid.querySelectorAll('.agent-card').forEach(card => {
+      card.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const id = card.getAttribute('data-agent-id');
+        selectAgentCard(id);
+      });
     });
-  });
+  } else {
+    grid.querySelectorAll('.agent-card').forEach(card => {
+      card.classList.toggle('selected', card.getAttribute('data-agent-id') === selectedAgentId);
+    });
+  }
+
+  const selSpec = getAgentSpec(selectedAgentId);
+  if (spotGlow && selSpec) {
+    spotGlow.style.boxShadow = `0 0 48px ${selSpec.accent}55`;
+    spotGlow.style.background = `radial-gradient(circle at 50% 42%, ${selSpec.accent}44, ${selSpec.accent}12 62%, transparent 76%)`;
+  }
+  animateCharacterCarousel3D(needsRebuild);
 
   const active = getAgentSpec(selectedAgentId);
   const activeUnlocked = isAgentUnlocked(active.id);
@@ -1599,8 +2046,12 @@ function renderAgentSelectGrid() {
 }
 
 function selectAgentCard(id) {
-  if (!AGENTS_ROSTER.some(a => a.id === id)) return;
+  const found = AGENTS_ROSTER.find(a => a.id === id);
+  if (!found) return;
   selectedAgentId = id;
+  if (activeFactionTab !== 'all') {
+    activeFactionTab = found.faction === 'villain' ? 'villain' : 'agent';
+  }
   try {
     if (window.localStorage) window.localStorage.setItem(SELECTED_AGENT_KEY, id);
   } catch (e) {}
@@ -1998,6 +2449,21 @@ if (btnOpeningMute) btnOpeningMute.addEventListener('click', (e) => {
 });
 const btnSelectAgentHud = document.getElementById('btn-select-agent');
 if (btnSelectAgentHud) btnSelectAgentHud.addEventListener('click', (e) => { e.stopPropagation(); showAgentSelectScreen(); });
+const tabAllEl = document.getElementById('tab-faction-all');
+if (tabAllEl) tabAllEl.addEventListener('click', (e) => { e.stopPropagation(); setFactionTab('all'); });
+const tabAgEl = document.getElementById('tab-faction-agents');
+if (tabAgEl) tabAgEl.addEventListener('click', (e) => { e.stopPropagation(); setFactionTab('agent'); });
+const tabVilEl = document.getElementById('tab-faction-villains');
+if (tabVilEl) tabVilEl.addEventListener('click', (e) => { e.stopPropagation(); setFactionTab('villain'); });
+const prevCarEl = document.getElementById('carousel-prev-btn');
+if (prevCarEl) prevCarEl.addEventListener('click', (e) => { e.stopPropagation(); stepCarouselSelection(-1); });
+const nextCarEl = document.getElementById('carousel-next-btn');
+if (nextCarEl) nextCarEl.addEventListener('click', (e) => { e.stopPropagation(); stepCarouselSelection(1); });
+const stageCarEl = document.getElementById('agent-carousel-stage');
+if (stageCarEl) {
+  stageCarEl.addEventListener('mouseenter', () => { carouselHoverPaused = true; });
+  stageCarEl.addEventListener('mouseleave', () => { carouselHoverPaused = false; });
+}
 const btnLabUnlock = document.getElementById('btn-lab-unlock-agents');
 if (btnLabUnlock) btnLabUnlock.addEventListener('click', (e) => {
   e.stopPropagation();
@@ -2399,6 +2865,37 @@ function togglePause() {
 }
 
 let lastDownTapMs = 0;
+let lastFwdTapMs = 0;
+let lastFwdTapDir = 0;
+
+function handlePlayerForwardTap(dir) {
+  if (gameState !== 'playing' || isPaused || !player.hasChargeDash || player.isCharging) return false;
+  const now = Date.now();
+  if (lastFwdTapDir === dir && (now - lastFwdTapMs) <= 320) {
+    lastFwdTapMs = 0;
+    lastFwdTapDir = 0;
+    return triggerPlayerChargeDash(dir);
+  }
+  lastFwdTapDir = dir;
+  lastFwdTapMs = now;
+  return false;
+}
+
+function triggerPlayerChargeDash(forcedDir) {
+  if (gameState !== 'playing' || isPaused || !player.hasChargeDash || player.isCharging || (player.chargeCooldown || 0) > 0) return false;
+  if (forcedDir) player.facing = forcedDir;
+  player.isCharging = true;
+  player.chargeTimer = 26;
+  player.chargeCooldown = 48;
+  player.chargeHitDealt = false;
+  player.vx = player.facing * 10.6;
+  player.scaleX = 1.12;
+  player.scaleY = 0.90;
+  setPlayerExpression('attack', 26);
+  spawnDustParticles(player.x + player.w / 2, player.y + player.h, 8, '#facc15');
+  playSound('kick');
+  return true;
+}
 
 function handlePlayerDownPressed() {
   if (gameState !== 'playing' || isPaused) return false;
@@ -2520,16 +3017,19 @@ banner.addEventListener('click', () => {
 const keys = {};
 window.addEventListener('keydown', e => {
   if (gameState === 'character_select') {
-    const curIdx = AGENTS_ROSTER.findIndex(a => a.id === selectedAgentId);
+    const visibleList = getVisibleRosterList();
     if (e.code === 'ArrowRight' || e.code === 'KeyD') {
       e.preventDefault();
-      selectAgentCard(AGENTS_ROSTER[(curIdx + 1) % AGENTS_ROSTER.length].id);
+      stepCarouselSelection(1);
     } else if (e.code === 'ArrowLeft' || e.code === 'KeyA') {
       e.preventDefault();
-      selectAgentCard(AGENTS_ROSTER[(curIdx - 1 + AGENTS_ROSTER.length) % AGENTS_ROSTER.length].id);
-    } else if (['Digit1','Digit2','Digit3','Digit4'].includes(e.code)) {
-      e.preventDefault();
-      selectAgentCard(AGENTS_ROSTER[parseInt(e.code.replace('Digit',''), 10) - 1].id);
+      stepCarouselSelection(-1);
+    } else if (/^Digit[1-9]$/.test(e.code)) {
+      const idx = parseInt(e.code.replace('Digit', ''), 10) - 1;
+      if (visibleList[idx]) {
+        e.preventDefault();
+        selectAgentCard(visibleList[idx].id);
+      }
     } else if (e.code === 'Enter' || e.code === 'Space') {
       e.preventDefault();
       confirmAgentSelection();
@@ -2596,8 +3096,14 @@ window.addEventListener('keydown', e => {
       triggerPlayerJumpOrFlip();
     } else if (e.code === 'ArrowDown' || e.code === 'KeyS') {
       handlePlayerDownPressed();
+    } else if ((e.code === 'KeyE' || e.code === 'KeyQ') && player.hasChargeDash && !player.isCharging) {
+      triggerPlayerChargeDash();
     } else if ((e.code === 'KeyE' || e.code === 'KeyQ') && player.canJump && player.canAirFlip && !player.isGrounded && !player.hasFlippedInAir) {
       triggerAirFrontFlip();
+    } else if (e.code === 'ArrowRight' || e.code === 'KeyD') {
+      handlePlayerForwardTap(1);
+    } else if (e.code === 'ArrowLeft' || e.code === 'KeyA') {
+      handlePlayerForwardTap(-1);
     }
   }
 
@@ -2631,8 +3137,13 @@ function setTouchKey(code, active) {
     if (code === 'ArrowUp' && !wasUp) {
       triggerPlayerJumpOrFlip();
     }
+    if (code === 'ArrowRight') handlePlayerForwardTap(1);
+    if (code === 'ArrowLeft') handlePlayerForwardTap(-1);
     if (code === 'ArrowDown' && !wasDown) {
       handlePlayerDownPressed();
+    }
+    if ((code === 'ArrowRight' || code === 'ArrowLeft') && !keys[code]) {
+      /* handled below */
     }
   } else {
     touchHeldCounts[code] = Math.max(0, touchHeldCounts[code] - 1);
@@ -2797,6 +3308,20 @@ const player = {
   canClimbMidPlatforms: false,
   canGroundRoll: false,
   twoFistHammer: false,
+  hasChargeDash: false,
+  hasJumpPunch: false,
+  airInvulnerable: false,
+  jumpKickOnKick: false,
+  kickAsPunch: false,
+  isCharging: false,
+  chargeTimer: 0,
+  chargeCooldown: 0,
+  chargeHitDealt: false,
+  throwTimer: 0,
+  parabolicMaxRange: 0,
+  parabolicVy: -8.6,
+  parabolicGravity: 0.28,
+  parabolicLife: 78,
   damageTakenMul: 1.0,
   isRolling: false,
   rollTimer: 0,
@@ -2870,6 +3395,8 @@ const SABUESO_RUN_SHEET = { frames: 8, frameWidth: 320, frameHeight: 384, pxPerF
 const SNAKE_RUN_SHEET = { frames: 8, frameWidth: 336, frameHeight: 384, pxPerFrame: 24 };
 
 function getBossRunSheet() {
+  const hb = getActiveHeroBossId();
+  if (hb) return getCharacterSpritesById(hb).runSheet || RUN_SHEET;
   if (isDivanLevel()) return DIVAN_RUN_SHEET;
   if (isPanteraLevel()) return PANTERA_RUN_SHEET;
   if (isMonoLevel()) return MONO_RUN_SHEET;
@@ -2878,6 +3405,8 @@ function getBossRunSheet() {
   return DOC_RUN_SHEET;
 }
 function getBossRunAsset() {
+  const hb = getActiveHeroBossId();
+  if (hb) return getCharacterSpritesById(hb).run;
   if (isDivanLevel()) return assets.divanRun;
   if (isPanteraLevel()) return assets.panteraRun;
   if (isMonoLevel()) return assets.monoRun;
@@ -3049,7 +3578,9 @@ function updateContinuesUI() {
 
 function startLevel(levelNum, preserveScore = false) {
   let targetLevel = Math.max(0, Math.min(5, Number(levelNum) || 0));
-  if (targetLevel === 5 && !isDrGenUnlocked()) {
+  if (isPlayingVillain()) {
+    if (targetLevel > 3) targetLevel = 3;
+  } else if (targetLevel === 5 && !isDrGenUnlocked()) {
     targetLevel = 0;
   }
   currentLevel = targetLevel;
@@ -3099,6 +3630,20 @@ function startLevel(levelNum, preserveScore = false) {
   player.canClimbMidPlatforms = !!prof.canClimbMidPlatforms;
   player.canGroundRoll = !!prof.canGroundRoll;
   player.twoFistHammer = !!prof.twoFistHammer;
+  player.hasChargeDash = !!prof.hasChargeDash;
+  player.hasJumpPunch = !!prof.hasJumpPunch;
+  player.airInvulnerable = !!prof.airInvulnerable;
+  player.jumpKickOnKick = !!prof.jumpKickOnKick;
+  player.kickAsPunch = !!prof.kickAsPunch;
+  player.isCharging = false;
+  player.chargeTimer = 0;
+  player.chargeCooldown = 0;
+  player.chargeHitDealt = false;
+  player.throwTimer = 0;
+  player.parabolicMaxRange = prof.parabolicMaxRange || 0;
+  player.parabolicVy = prof.parabolicVy || -8.6;
+  player.parabolicGravity = prof.parabolicGravity || 0.28;
+  player.parabolicLife = prof.parabolicLife || 78;
   player.damageTakenMul = prof.damageTakenMul || 1.0;
   player.isRolling = false;
   player.rollTimer = 0;
@@ -3139,14 +3684,33 @@ function startLevel(levelNum, preserveScore = false) {
 
   doctorGen.x = BOSS_INITIAL_X;
   doctorGen.initialX = BOSS_INITIAL_X;
+  const heroBoss = getActiveHeroBossId();
+  const bossScale = heroBoss === 'j' ? 1.25 : 1.0;
+  doctorGen.w = Math.round(113 * bossScale);
+  doctorGen.standH = Math.round(173 * bossScale);
+  doctorGen.crouchH = Math.round(100 * bossScale);
   doctorGen.h = doctorGen.standH;
   doctorGen.y = 360 - doctorGen.standH;
   doctorGen.vx = 0;
   doctorGen.vy = 0;
   doctorGen.hp = 100;
   doctorGen.maxHp = 100;
-  doctorGen.walkSpeed = isSabuesoLevel() ? 5.4 : 4.3;
-  doctorGen.runSpeed = isSabuesoLevel() ? 9.4 : 8.0;
+  if (heroBoss === 'j') {
+    doctorGen.walkSpeed = 2.3;
+    doctorGen.runSpeed = 2.3;
+  } else if (heroBoss === 'z') {
+    doctorGen.walkSpeed = 5.375;
+    doctorGen.runSpeed = 10.0;
+  } else if (heroBoss === 'genesis') {
+    doctorGen.walkSpeed = 4.3;
+    doctorGen.runSpeed = 8.0;
+  } else if (heroBoss === 'w') {
+    doctorGen.walkSpeed = 4.5;
+    doctorGen.runSpeed = 8.4;
+  } else {
+    doctorGen.walkSpeed = isSabuesoLevel() ? 5.4 : 4.3;
+    doctorGen.runSpeed = isSabuesoLevel() ? 9.4 : 8.0;
+  }
   doctorGen.speed = doctorGen.runSpeed;
   doctorGen.isRunning = false;
   doctorGen.isCrouching = false;
@@ -3399,6 +3963,8 @@ const SABUESO_CELEBRATE_SHEET = { frames: 8, frameWidth: 432, frameHeight: 384 }
 const SNAKE_CELEBRATE_SHEET = { frames: 8, frameWidth: 360, frameHeight: 384 };
 
 function getBossCelebrateSheet() {
+  const hb = getActiveHeroBossId();
+  if (hb) return getCharacterSpritesById(hb).celebSheet || W_CELEBRATE_SHEET;
   if (isDivanLevel()) return DIVAN_CELEBRATE_SHEET;
   if (isPanteraLevel()) return PANTERA_CELEBRATE_SHEET;
   if (isMonoLevel()) return MONO_CELEBRATE_SHEET;
@@ -3407,6 +3973,8 @@ function getBossCelebrateSheet() {
   return DOC_CELEBRATE_SHEET;
 }
 function getBossCelebrateAsset() {
+  const hb = getActiveHeroBossId();
+  if (hb) return getCharacterSpritesById(hb).celebrate;
   if (isDivanLevel()) return assets.divanCelebrate;
   if (isPanteraLevel()) return assets.panteraCelebrate;
   if (isMonoLevel()) return assets.monoCelebrate;
@@ -3522,7 +4090,27 @@ function triggerLevelClearCinematic() {
         btn: `🔁 VUELTA ${consecutiveFullClears + 1} / ${DR_GEN_REQUIRED_STREAK}: NIVEL 0 (ESPACIO)`
       };
 
-  const cleared = [
+  const villainCleared = [
+    {
+      title: '¡NIVEL 0 SUPERADO!',
+      sub: 'GENESIS HA SIDO DERROTADA • PREPARANDO NIVEL 01: AGENTE J',
+      hint: '🟠 Próximo jefe: AGENTE J (+25% tamaño, blindaje 50%, shuriken parabólico y golpes pesados)',
+      btn: '▶ IR AL NIVEL 01: AGENTE J (ESPACIO)'
+    },
+    {
+      title: '¡NIVEL 01 SUPERADO!',
+      sub: 'AGENTE J HA SIDO DERROTADO • PREPARANDO NIVEL 00: AGENTE Z',
+      hint: '🟣 Próximo jefe: AGENTE Z (+25% velocidad y doble shuriken)',
+      btn: '▶ IR AL NIVEL 00: AGENTE Z (ESPACIO)'
+    },
+    {
+      title: '¡NIVEL 00 SUPERADO!',
+      sub: 'AGENTE Z HA SIDO DERROTADA • JEFE FINAL: AGENTE W',
+      hint: '⚡ Batalla final contra el líder: AGENTE W (agilidad total y volteretas)',
+      btn: '▶ IR AL NIVEL 001: AGENTE W (ESPACIO)'
+    }
+  ];
+  const cleared = (isPlayingVillain() ? villainCleared : [
     {
       title: '¡NIVEL 0 SUPERADO!',
       sub: 'DIVAN HA SIDO DERROTADO • PREPARANDO NIVEL 01: PANTERA',
@@ -3548,7 +4136,7 @@ function triggerLevelClearCinematic() {
       btn: '▶ IR AL NIVEL 002 (ESPACIO)'
     },
     snakeClearMeta
-  ][currentLevel] || {
+  ])[currentLevel] || {
     title: '¡NIVEL SUPERADO!',
     sub: 'PREPARANDO SIGUIENTE DESAFÍO',
     hint: '▶ Avanzando...',
@@ -3593,13 +4181,19 @@ function triggerWinCinematic() {
 
 function renderWinCinematicBanner() {
   const isRankS = winVariant === 'S';
+  const winActor = getAgentSpec(selectedAgentId);
+  const villainWin = isPlayingVillain();
   const titleText = isRankS ? 'MISIÓN PERFECTA' : 'NIVEL COMPLETADO';
-  const subText = isRankS
-    ? 'ALTERNATIVA CINEMÁTICA S: EXTRACCIÓN LEGENDARIA EN HELICÓPTERO'
-    : 'ALTERNATIVA CINEMÁTICA A: AMANECER SOBRE LA AZOTEA CYBERPUNK';
-  const codecQuote = isRankS
-    ? '📡 Sr. X: "¡Rango S! Sin un rasguño, eres una leyenda, Agente W."'
-    : '📡 Sr. X: "Doctor Gen neutralizado. Buen trabajo allá arriba, W."';
+  const subText = villainWin
+    ? `🏆 ¡VICTORIA DE ${winActor.code}! TODOS LOS AGENTES FUERON DERROTADOS`
+    : (isRankS
+      ? 'ALTERNATIVA CINEMÁTICA S: EXTRACCIÓN LEGENDARIA EN HELICÓPTERO'
+      : 'ALTERNATIVA CINEMÁTICA A: AMANECER SOBRE LA AZOTEA CYBERPUNK');
+  const codecQuote = villainWin
+    ? `💀 ${winActor.name}: "¡El Agente W cayó! Ahora el distrito pertenece a Dr. Gen."`
+    : (isRankS
+      ? `📡 Sr. X: "¡Rango S! Sin un rasguño, eres una leyenda, ${winActor.name}."`
+      : `📡 Sr. X: "Doctor Gen neutralizado. Buen trabajo allá arriba, ${winActor.name}."`);
 
   banner.style.display = 'flex';
   banner.innerHTML = `
@@ -3634,7 +4228,7 @@ function showFinalWSubscribeScreen() {
   banner.innerHTML = `
     <div class="final-w-card">
       <div class="final-w-hero">
-        <div class="final-w-badge">AGENTE W • RANGO ${rank}</div>
+        <div class="final-w-badge">${getAgentSpec(selectedAgentId).code} • RANGO ${rank}</div>
         <canvas id="final-winner-canvas" width="195" height="240" style="width:100%; height:90%; display:block; filter: drop-shadow(0 0 12px rgba(56, 189, 248, 0.75));"></canvas>
       </div>
       <div style="flex: 1;">
@@ -3862,6 +4456,14 @@ function update() {
   if (player.invincibleTimer > 0) player.invincibleTimer--;
   if (player.attackTimer > 0) player.attackTimer--;
   if (player.shurikenCooldown > 0) player.shurikenCooldown--;
+  if (player.throwTimer > 0) player.throwTimer--;
+  if (player.chargeCooldown > 0) player.chargeCooldown--;
+  if (player.chargeTimer > 0) {
+    player.chargeTimer--;
+    if (player.chargeTimer <= 0) {
+      player.isCharging = false;
+    }
+  }
   if (player.expressionTimer > 0) {
     player.expressionTimer--;
     if (player.expressionTimer === 0) player.expression = 'neutral';
@@ -3902,7 +4504,22 @@ function update() {
   const maxHorizSpeed = player.isCrouching ? 1.85 : (player.isRunning ? player.runSpeed : player.walkSpeed);
   const targetVx = moveX * maxHorizSpeed;
 
-  if (!player.isFlipping && !player.isRolling) {
+  if (player.isCharging) {
+    player.vx = player.facing * 10.6;
+    player.isRunning = true;
+    ninjas.forEach(n => {
+      if (n.hp > 0 && Math.abs((n.x + n.w / 2) - (player.x + player.w / 2)) < player.w * 0.85 && Math.abs((n.y + n.h) - (player.y + player.h)) < 98) {
+        n.hp -= 26;
+        playSound('hit');
+        spawnHitParticles(n.x + n.w / 2, n.y + n.h * 0.45, '#facc15');
+        if (n.hp <= 0) score += 500;
+      }
+    });
+    if (!player.chargeHitDealt && !doctorGen.defeated && isBossFight && Math.abs((doctorGen.x + doctorGen.w / 2) - (player.x + player.w / 2)) < player.w * 0.85 && Math.abs((doctorGen.y + doctorGen.h) - (player.y + player.h)) < 105) {
+      player.chargeHitDealt = true;
+      applyBossDamage(26, doctorGen.x + doctorGen.w / 2, doctorGen.y + doctorGen.h * 0.45, 18);
+    }
+  } else if (!player.isFlipping && !player.isRolling) {
     const accel = player.isGrounded ? (moveX !== 0 ? 0.65 : 0.78) : 0.42;
     if (moveX !== 0) {
       player.vx += (targetVx - player.vx) * accel;
@@ -3912,22 +4529,56 @@ function update() {
     }
   }
 
-  // Attacks (Agente J: solo piñas y patadas en suelo, sin ataques cuerpo a cuerpo en el aire)
   const canMeleeHere = !player.noAirAttacks ? (player.canJump || player.isGrounded) : player.isGrounded;
-  if ((keys['KeyJ'] || keys['KeyZ']) && player.attackTimer === 0 && !player.isFlipping && !player.isRolling && !player.isCrouching && canMeleeHere) {
-    player.state = 'punch';
-    player.attackType = player.twoFistHammer ? 'hammer' : 'punch';
-    player.attackTimer = 18;
-    setPlayerExpression('attack', 20);
-    playSound('punch');
-    checkPlayerMeleeHit(player.w * 1.0 * (player.meleeReachMul || 1), player.punchDamage || 20, 'punch');
-    if (player.twoFistHammer) {
-      spawnDustParticles(player.x + (player.facing === 1 ? player.w + 18 : -18), player.y + player.h * 0.48, 8, '#f59e0b');
+  if ((keys['KeyJ'] || keys['KeyZ']) && player.attackTimer === 0 && !player.isFlipping && !player.isRolling && !player.isCharging && !player.isCrouching && canMeleeHere) {
+    if (player.hasJumpPunch && !player.isGrounded) {
+      player.state = 'punch';
+      player.attackType = 'jumpPunch';
+      player.attackTimer = 22;
+      setPlayerExpression('attack', 22);
+      playSound('punch');
+      checkPlayerMeleeHit(player.w * 1.1 * (player.meleeReachMul || 1), 20, 'punch');
+    } else if (player.jumpKickOnKick && !player.isGrounded) {
+      player.state = 'kick';
+      player.attackType = 'jumpKick';
+      player.attackTimer = 24;
+      setPlayerExpression('attack', 24);
+      playSound('kick');
+      checkPlayerMeleeHit(player.w * 1.25 * (player.meleeReachMul || 1), player.kickDamage || 24, 'kick');
+    } else {
+      player.state = 'punch';
+      player.attackType = player.twoFistHammer ? 'hammer' : 'punch';
+      player.attackTimer = 18;
+      setPlayerExpression('attack', 20);
+      playSound('punch');
+      checkPlayerMeleeHit(player.w * 1.0 * (player.meleeReachMul || 1), player.punchDamage || 20, 'punch');
+      if (player.twoFistHammer) {
+        spawnDustParticles(player.x + (player.facing === 1 ? player.w + 18 : -18), player.y + player.h * 0.48, 8, '#f59e0b');
+      }
     }
   }
 
-  if ((keys['KeyL'] || keys['KeyC']) && player.attackTimer === 0 && !player.isFlipping && !player.isRolling && !player.isCrouching && canMeleeHere) {
-    if (player.twoFistHammer) {
+  if ((keys['KeyL'] || keys['KeyC']) && player.attackTimer === 0 && !player.isFlipping && !player.isRolling && !player.isCharging && !player.isCrouching && canMeleeHere) {
+    if (player.kickAsPunch) {
+      player.state = 'punch';
+      player.attackType = 'punch';
+      player.attackTimer = 18;
+      setPlayerExpression('attack', 18);
+      playSound('punch');
+      checkPlayerMeleeHit(player.w * 1.05, player.punchDamage || 20, 'punch');
+    } else if (player.jumpKickOnKick) {
+      if (player.isGrounded) {
+        player.vy = player.jumpPower || MAX_JUMP_POWER;
+        player.isGrounded = false;
+      }
+      player.state = 'kick';
+      player.attackType = 'jumpKick';
+      player.attackTimer = 28;
+      player.vx = player.facing * (player.runSpeed + 0.8);
+      setPlayerExpression('attack', 24);
+      playSound('kick');
+      checkPlayerMeleeHit(player.w * 1.25 * (player.meleeReachMul || 1), player.kickDamage || 24, 'kick');
+    } else if (player.twoFistHammer) {
       player.state = 'punch';
       player.attackType = 'hammer';
       player.attackTimer = 22;
@@ -3956,16 +4607,25 @@ function update() {
 
       const shSpeed = player.shurikenSpeed || 15;
       const shDmg = player.shurikenDamage || 25;
+      if (selectedAgentId === 'divan') player.throwTimer = 18;
+      else if (['pantera', 'mono', 'sabueso'].includes(selectedAgentId) && player.attackTimer === 0) {
+        player.attackType = 'punch';
+        player.state = 'punch';
+        player.attackTimer = 14;
+      }
       if (player.parabolicShuriken) {
+        const sx = player.x + (player.facing === 1 ? player.w * 0.85 : 14);
         projectiles.push({
-          x: player.x + (player.facing === 1 ? player.w * 0.85 : 14),
+          x: sx,
+          startX: sx,
           y: player.y + (player.isCrouching ? 24 : 42),
           vx: player.facing * shSpeed,
-          vy: -8.6,
-          gravity: 0.28,
+          vy: player.parabolicVy || -8.6,
+          gravity: player.parabolicGravity || 0.28,
+          maxRange: player.parabolicMaxRange || 0,
           owner: 'player',
           damage: shDmg,
-          life: 78
+          life: player.parabolicLife || 78
         });
       } else {
         projectiles.push({
@@ -3997,8 +4657,10 @@ function update() {
     }
   }
 
-  // Roll / Front-flip update
-  if (player.isRolling) {
+  // Charge / Roll / Front-flip state resolution
+  if (player.isCharging) {
+    player.state = 'charge';
+  } else if (player.isRolling) {
     player.rollTimer--;
     player.rollAngle += player.facing * ((Math.PI * 2) / 14);
     player.vx = player.facing * 8.4;
@@ -4018,6 +4680,8 @@ function update() {
       player.isFlipping = false;
       player.flipRotation = 0;
     }
+  } else if (player.throwTimer > 0) {
+    player.state = 'throw';
   } else if (player.attackTimer > 0) {
     // Keep attack state
   } else if (!player.isGrounded) {
@@ -4117,6 +4781,7 @@ function update() {
     p.x += p.vx;
     if (p.gravity) p.vy = (p.vy || 0) + p.gravity;
     if (p.vy) p.y += p.vy;
+    if (p.maxRange && Math.abs(p.x - p.startX) >= p.maxRange) p.life = 0;
     if (p.gravity && p.y > 470) p.life = 0;
     p.life--;
 
@@ -4368,7 +5033,181 @@ function update() {
       }
     };
 
-    if (isPantera) {
+    const tryBossHalfParabolicShuriken = (cdFrames, dmgVal) => {
+      if (doctorGen.shurikenCooldown === 0 && !doctorGen.isCharging && !doctorGen.isFlipping && absDist > 125 && absDist <= 480) {
+        doctorGen.shurikenCooldown = cdFrames;
+        const sx = doctorGen.x + (doctorGen.facing === 1 ? doctorGen.w * 0.78 : doctorGen.w * 0.22);
+        const sy = doctorGen.y + (doctorGen.isCrouching ? 40 : 28);
+        const clampedDx = Math.max(-470, Math.min(470, (player.x + player.w / 2) - sx));
+        const tx = sx + clampedDx;
+        const ty = player.y + player.h * 0.45;
+        const g = 0.30;
+        const flightFrames = Math.max(34, Math.min(68, Math.round(Math.abs(tx - sx) / 6.8) + 14));
+        const pvx = (tx - sx) / flightFrames;
+        const pvy = (ty - sy - 0.5 * g * flightFrames * flightFrames) / flightFrames;
+        playSound('shuriken');
+        projectiles.push({
+          x: sx, startX: sx, y: sy, vx: pvx, vy: pvy, gravity: g,
+          maxRange: 480, owner: 'boss', damage: dmgVal, life: flightFrames + 12
+        });
+      }
+    };
+
+    const heroBossId = getActiveHeroBossId();
+    if (heroBossId) {
+      // Hero Boss AI when playing as a Villain: Genesis (0) -> Agente J (1) -> Agente Z (2) -> Agente W (3)
+      const hbIsJ = heroBossId === 'j';
+      const hbIsZ = heroBossId === 'z';
+      const hbIsG = heroBossId === 'genesis';
+      const hbIsW = heroBossId === 'w';
+      const canFlipHero = hbIsG || hbIsZ || hbIsW;
+      const heroCrouchChance = hbIsJ ? false : (Math.random() < 0.55);
+
+      let incomingThreat = false;
+      for (let pi = 0; pi < projectiles.length; pi++) {
+        const pr = projectiles[pi];
+        if (pr.owner === 'player') {
+          const dx = (doctorGen.x + doctorGen.w / 2) - pr.x;
+          if (Math.sign(pr.vx) === Math.sign(dx) && Math.abs(dx) < 250 && pr.y > doctorGen.y - 10 && pr.y < doctorGen.y + doctorGen.h * 0.75) {
+            incomingThreat = true;
+            break;
+          }
+        }
+      }
+      if (incomingThreat && doctorGen.evadeCooldown === 0 && doctorGen.attackTimer === 0 && !doctorGen.isFlipping) {
+        doctorGen.evadeCooldown = doctorGen.phase === 2 ? 32 : 46;
+        if (doctorGen.isGrounded && heroCrouchChance) {
+          doctorGen.crouchTimer = 26;
+        } else if (doctorGen.isGrounded) {
+          doctorGen.vy = hbIsJ ? -13.1 : doctorGen.jumpPower;
+          doctorGen.vx = doctorGen.facing * doctorGen.runSpeed;
+          doctorGen.isGrounded = false;
+          doctorGen.scaleX = 0.88;
+          doctorGen.scaleY = 1.14;
+          spawnDustParticles(doctorGen.x + doctorGen.w / 2, doctorGen.y + doctorGen.h, 6, '#38bdf8');
+          playSound('jump');
+        } else if (canFlipHero && !doctorGen.hasFlippedInAir) {
+          doctorGen.isFlipping = true;
+          doctorGen.hasFlippedInAir = true;
+          doctorGen.flipTimer = 24;
+          doctorGen.flipRotation = 0;
+          doctorGen.vy = Math.max(-6.2, Math.min(doctorGen.vy, -3.8));
+          doctorGen.vx = doctorGen.facing * (doctorGen.isRunning ? 8.2 : 6.4);
+          playSound('flip');
+        }
+      }
+
+      const hCrouch = doctorGen.crouchTimer > 0 && doctorGen.isGrounded && doctorGen.attackTimer === 0;
+      if (hCrouch !== doctorGen.isCrouching) {
+        const bottomY = doctorGen.y + doctorGen.h;
+        doctorGen.isCrouching = hCrouch;
+        doctorGen.h = hCrouch ? doctorGen.crouchH : doctorGen.standH;
+        doctorGen.y = bottomY - doctorGen.h;
+      }
+
+      let hMoveX = 0;
+      doctorGen.isRunning = false;
+      if (!doctorGen.isCrouching && doctorGen.attackTimer === 0 && !doctorGen.isFlipping) {
+        if (absDist > 110) {
+          hMoveX = Math.sign(dist);
+          doctorGen.isRunning = !hbIsJ && (absDist > 185 || doctorGen.phase === 2);
+        } else if (absDist < 58) {
+          hMoveX = -Math.sign(dist);
+        }
+      }
+      const hMaxSpd = doctorGen.isCrouching ? 1.85 : (doctorGen.isRunning ? doctorGen.runSpeed : doctorGen.walkSpeed);
+      if (!doctorGen.isFlipping && doctorGen.attackTimer === 0) {
+        moveBossHoriz(hMoveX, hMaxSpd);
+      }
+
+      if (doctorGen.attackTimer === 0 && !doctorGen.isCrouching) {
+        if (doctorGen.isGrounded && ((player.y + player.h < doctorGen.y + doctorGen.h - 45 && doctorGen.actionTimer % 36 === 0) || (absDist > 165 && doctorGen.actionTimer % 78 === 0))) {
+          doctorGen.vy = hbIsJ ? -13.1 : doctorGen.jumpPower;
+          doctorGen.vx = doctorGen.facing * (doctorGen.isRunning ? doctorGen.runSpeed : doctorGen.walkSpeed + 1.2);
+          doctorGen.isGrounded = false;
+          playSound('jump');
+        } else if (canFlipHero && !doctorGen.isGrounded && !doctorGen.hasFlippedInAir && doctorGen.vy > -1.5 && absDist > 120 && doctorGen.actionTimer % 28 === 0) {
+          doctorGen.isFlipping = true;
+          doctorGen.hasFlippedInAir = true;
+          doctorGen.flipTimer = 24;
+          doctorGen.flipRotation = 0;
+          doctorGen.vy = Math.max(-6.2, Math.min(doctorGen.vy, -3.8));
+          doctorGen.vx = doctorGen.facing * 7.2;
+          playSound('flip');
+        }
+      }
+
+      const heroCanMeleeNow = hbIsJ ? doctorGen.isGrounded : true;
+      if (doctorGen.attackTimer === 0 && !doctorGen.isFlipping && !doctorGen.isCrouching && heroCanMeleeNow) {
+        const meleeInt = doctorGen.phase === 2 ? 26 : 36;
+        if (absDist < (hbIsJ ? 145 : 155) && Math.abs((player.y + player.h) - (doctorGen.y + doctorGen.h)) < 115 && doctorGen.actionTimer % meleeInt === 0) {
+          doctorGen.currentMove = (absDist > 92 || (!hbIsJ && !doctorGen.isGrounded) || Math.random() > 0.48) ? 'kick' : 'punch';
+          doctorGen.attackTimer = doctorGen.currentMove === 'kick' ? 22 : 18;
+          doctorGen.meleeDealtThisMove = false;
+          if (doctorGen.currentMove === 'kick') {
+            doctorGen.vx = doctorGen.facing * (hbIsJ ? doctorGen.walkSpeed + 3.2 : (doctorGen.isRunning ? doctorGen.runSpeed + 3.0 : doctorGen.walkSpeed + 3.8));
+          } else {
+            doctorGen.vx *= 0.4;
+          }
+          playSound(doctorGen.currentMove);
+        }
+      }
+
+      const heroReach = doctorGen.currentMove === 'kick' ? doctorGen.w * 1.25 : doctorGen.w * 1.02;
+      const heroBaseDmg = hbIsJ
+        ? (doctorGen.currentMove === 'kick' ? 24 : 20)
+        : (doctorGen.phase === 2 ? 22 : (doctorGen.currentMove === 'kick' ? 18 : 15));
+      tryBossMeleeStrike(heroReach, 108, heroBaseDmg, '#38bdf8');
+
+      const heroShInt = hbIsJ ? (doctorGen.phase === 2 ? 78 : 108) : (doctorGen.phase === 2 ? 36 : 52);
+      if (doctorGen.shurikenCooldown === 0 && !doctorGen.isFlipping && absDist > 125 && doctorGen.actionTimer % heroShInt === 0) {
+        doctorGen.shurikenCooldown = hbIsJ ? 56 : 22;
+        playSound('shuriken');
+        if (hbIsJ) {
+          projectiles.push({
+            x: doctorGen.x + (doctorGen.facing === 1 ? doctorGen.w * 0.85 : 14),
+            y: doctorGen.y + (doctorGen.isCrouching ? 24 : 42),
+            vx: doctorGen.facing * 9.8,
+            vy: -8.6,
+            gravity: 0.28,
+            owner: 'boss',
+            damage: 16,
+            life: 78
+          });
+        } else {
+          const bSpd = doctorGen.facing * (doctorGen.phase === 2 ? 14.5 : 13.0);
+          projectiles.push({
+            x: doctorGen.x + (doctorGen.facing === 1 ? doctorGen.w : -24),
+            y: doctorGen.y + (doctorGen.isCrouching ? 24 : 38),
+            vx: bSpd, vy: 0, owner: 'boss', damage: 14, life: 70
+          });
+          if (hbIsZ || hbIsG) {
+            projectiles.push({
+              x: doctorGen.x + (doctorGen.facing === 1 ? doctorGen.w : -24),
+              y: doctorGen.y + (doctorGen.isCrouching ? 48 : 74),
+              vx: bSpd, vy: 0, owner: 'boss', damage: 14, life: 70
+            });
+          }
+        }
+      }
+
+      if (canFlipHero && doctorGen.isFlipping) {
+        doctorGen.flipTimer--;
+        doctorGen.flipRotation += doctorGen.facing * ((Math.PI * 2) / 24);
+        doctorGen.state = 'flip';
+        if (doctorGen.flipTimer <= 0) { doctorGen.isFlipping = false; doctorGen.flipRotation = 0; }
+      } else if (doctorGen.attackTimer > 0) {
+        doctorGen.state = doctorGen.currentMove === 'kick' ? 'kick' : 'punch';
+      } else if (!doctorGen.isGrounded) {
+        doctorGen.state = 'jump';
+      } else if (doctorGen.isCrouching) {
+        doctorGen.state = 'crouch';
+      } else if (Math.abs(doctorGen.vx) > 0.35) {
+        doctorGen.state = (!hbIsJ && doctorGen.isRunning) ? 'run' : 'walk';
+      } else {
+        doctorGen.state = 'idle';
+      }
+    } else if (isPantera) {
       doctorGen.isCrouching = false;
       doctorGen.h = doctorGen.standH;
 
@@ -4448,6 +5287,7 @@ function update() {
         const reach = doctorGen.currentMove === 'kick' ? doctorGen.w * 1.25 : doctorGen.w * 1.05;
         const baseDmg = doctorGen.currentMove === 'jumpPunch' ? 20 : (doctorGen.currentMove === 'kick' ? 19 : 16);
         tryBossMeleeStrike(reach, 108, doctorGen.phase === 2 ? baseDmg + 5 : baseDmg, '#f59e0b');
+        tryBossHalfParabolicShuriken(doctorGen.phase === 2 ? 84 : 114, 15);
       }
 
       if (doctorGen.isCharging) doctorGen.state = 'charge';
@@ -4506,6 +5346,7 @@ function update() {
         ? (doctorGen.phase === 2 ? 24 : 19)
         : (doctorGen.phase === 2 ? 20 : 15);
       tryBossMeleeStrike(monoReach, 112, monoDmg, '#38bdf8');
+      tryBossHalfParabolicShuriken(doctorGen.phase === 2 ? 84 : 114, 15);
 
       if (doctorGen.attackTimer > 0) doctorGen.state = doctorGen.currentMove === 'jumpKick' ? 'jumpKick' : 'punch';
       else if (!doctorGen.isGrounded) doctorGen.state = 'jump';
@@ -4567,6 +5408,7 @@ function update() {
         ? (doctorGen.phase === 2 ? 22 : 18)
         : (doctorGen.phase === 2 ? 19 : 15);
       tryBossMeleeStrike(sabuesoReach, 108, sabuesoDmg, '#f59e0b');
+      tryBossHalfParabolicShuriken(doctorGen.phase === 2 ? 80 : 108, 15);
 
       if (doctorGen.attackTimer > 0) doctorGen.state = doctorGen.currentMove === 'kick' ? 'kick' : 'punch';
       else if (!doctorGen.isGrounded) doctorGen.state = 'jump';
@@ -4807,6 +5649,16 @@ function update() {
 
 function damagePlayer(amount, px, py, color) {
   if (isDrGenLevel() && selectedAgentId === 'genesis' && doctorGen.genesisSurrenderPhase !== 'none') return;
+  if (player.isCharging) {
+    playSound('empty');
+    spawnHitParticles(px, py, '#facc15');
+    return;
+  }
+  if (player.airInvulnerable && !player.isGrounded) {
+    playSound('empty');
+    spawnHitParticles(px, py, '#38bdf8');
+    return;
+  }
   const actualDamage = amount * (player.damageTakenMul || 1);
   player.hp -= actualDamage;
   player.invincibleTimer = 38;
@@ -4819,6 +5671,7 @@ function damagePlayer(amount, px, py, color) {
 }
 
 function isBossVulnerable() {
+  if (isPlayingVillain()) return true;
   if (isDrGenLevel() && (selectedAgentId === 'z' || selectedAgentId === 'j')) return false;
   if (isPanteraLevel()) return !doctorGen.isCharging;
   if (isMonoLevel()) return doctorGen.isGrounded;
@@ -4843,7 +5696,8 @@ function applyBossDamage(damage, hx, hy, invFrames = 18) {
     spawnHitParticles(hx, hy, '#facc15');
     return false;
   }
-  const dealt = isSnakeLevel() ? damage * 0.5 : damage;
+  const heroBossDmgMul = getActiveHeroBossId() === 'j' ? 0.5 : (isPlayingVillain() ? 1.0 : (isSnakeLevel() ? 0.5 : 1.0));
+  const dealt = damage * heroBossDmgMul;
   doctorGen.hp -= dealt;
   doctorGen.invincibleTimer = invFrames;
   doctorGen.scaleX = 1.15;
@@ -4887,18 +5741,35 @@ function checkBossPhase() {
     score += isDrGenLevel() ? 15000 : 10000;
     document.getElementById('score-text').innerText = 'SCORE: ' + score;
     if (player.hp > 0) {
-      if (currentLevel === 3 && !autoDemoActive) unlockAgent('j');
-      if (currentLevel === 4 && (!autoDemoActive || autoDemoFullRun)) {
-        consecutiveFullClears++;
+      if (!isPlayingVillain()) {
         if (!autoDemoActive) {
-          saveConsecutiveStreak(consecutiveFullClears);
-          if (consecutiveFullClears >= 1) unlockAgent('z');
-          if (consecutiveFullClears >= 3) unlockAgent('genesis');
+          if (currentLevel === 0) unlockAgent('divan');
+          if (currentLevel === 1) unlockAgent('pantera');
+          if (currentLevel === 2) unlockAgent('mono');
+          if (currentLevel === 3) { unlockAgent('sabueso'); unlockAgent('j'); }
+          if (currentLevel === 4) unlockAgent('snake');
         }
-        updateStreakHudUI();
+        if (currentLevel === 4 && (!autoDemoActive || autoDemoFullRun)) {
+          consecutiveFullClears++;
+          if (!autoDemoActive) {
+            saveConsecutiveStreak(consecutiveFullClears);
+            if (consecutiveFullClears >= 1) unlockAgent('z');
+            if (consecutiveFullClears >= 3) unlockAgent('genesis');
+          }
+          updateStreakHudUI();
+        }
+        if (currentLevel < 5) triggerLevelClearCinematic();
+        else triggerWinCinematic();
+      } else {
+        if (currentLevel >= 3) {
+          consecutiveFullClears++;
+          if (!autoDemoActive) saveConsecutiveStreak(consecutiveFullClears);
+          updateStreakHudUI();
+          triggerWinCinematic();
+        } else {
+          triggerLevelClearCinematic();
+        }
       }
-      if (currentLevel < 5) triggerLevelClearCinematic();
-      else triggerWinCinematic();
     }
   } else if (doctorGen.hp <= 50 && doctorGen.phase === 1) {
     doctorGen.phase = 2;
@@ -4947,9 +5818,13 @@ function drawHudFacePortrait() {
   if (expr === 'hurt') {
     wFaceCtx.translate((Math.random() - 0.5) * 2.5, (Math.random() - 0.5) * 2.5);
   }
-  const activeHead = getActivePlayerSprites().head;
+  const activeHeadSet = getActivePlayerSprites();
+  const activeHead = activeHeadSet.head;
   if (activeHead && activeHead.complete && activeHead.width > 0) {
     wFaceCtx.drawImage(activeHead, 5, 2, 42, 46);
+  } else if (activeHeadSet.idle && activeHeadSet.idle.complete && activeHeadSet.idle.width > 0) {
+    const iw = activeHeadSet.idle.width, ih = activeHeadSet.idle.height;
+    wFaceCtx.drawImage(activeHeadSet.idle, iw * 0.22, ih * 0.02, iw * 0.56, ih * 0.34, 5, 2, 42, 46);
   }
 
   // Dynamic expression overlay matching HeadAimController states
@@ -5070,6 +5945,65 @@ function drawSeamlessLayer(img, scrollOffset, destY, destH) {
   }
 }
 
+function getCharacterSpritesById(id) {
+  if (id === 'z') return {
+    idle: assets.zIdle, run: assets.zRun, punch: assets.zPunch, jump: assets.zJump,
+    kick: assets.zKick, standKick: assets.zKick, crouch: assets.zCrouch,
+    head: assets.zHead, celebrate: assets.zCelebrate, throw: assets.zPunch,
+    runSheet: Z_RUN_SHEET, celebSheet: Z_CELEBRATE_SHEET
+  };
+  if (id === 'j') return {
+    idle: assets.jIdle, run: assets.jWalk, punch: assets.jPunch, jump: assets.jJump,
+    kick: assets.jKick, standKick: assets.jKick, crouch: assets.jCrouch,
+    head: assets.jHead, celebrate: assets.jIdle, throw: assets.jPunch,
+    runSheet: J_WALK_SHEET, celebSheet: null
+  };
+  if (id === 'genesis') return {
+    idle: assets.genesisIdle, run: assets.genesisRun, punch: assets.genesisPunch, jump: assets.genesisJump,
+    kick: assets.genesisKick, standKick: assets.genesisKick, crouch: assets.genesisCrouch,
+    head: assets.genesisHead, celebrate: assets.genesisCelebrate, throw: assets.genesisPunch,
+    runSheet: GENESIS_RUN_SHEET, celebSheet: GENESIS_CELEBRATE_SHEET
+  };
+  if (id === 'divan') return {
+    idle: assets.divanIdle, run: assets.divanRun, punch: assets.divanPunch, jump: assets.divanJump,
+    kick: assets.divanPunch, standKick: assets.divanPunch, crouch: assets.divanCrouch,
+    head: null, celebrate: assets.divanCelebrate, throw: assets.divanThrow,
+    runSheet: DIVAN_RUN_SHEET, celebSheet: DIVAN_CELEBRATE_SHEET
+  };
+  if (id === 'pantera') return {
+    idle: assets.panteraIdle, run: assets.panteraRun, punch: assets.panteraPunch, jump: assets.panteraJumpPunch,
+    kick: assets.panteraKick, standKick: assets.panteraKick, crouch: assets.panteraCharge,
+    head: null, celebrate: assets.panteraCelebrate, throw: assets.panteraPunch,
+    charge: assets.panteraCharge, jumpPunch: assets.panteraJumpPunch,
+    runSheet: PANTERA_RUN_SHEET, celebSheet: PANTERA_CELEBRATE_SHEET
+  };
+  if (id === 'mono') return {
+    idle: assets.monoIdle, run: assets.monoRun, punch: assets.monoPunch, jump: assets.monoJump,
+    kick: assets.monoJumpKick, standKick: assets.monoJumpKick, crouch: assets.monoCrouch,
+    head: null, celebrate: assets.monoCelebrate, throw: assets.monoPunch,
+    jumpKick: assets.monoJumpKick,
+    runSheet: MONO_RUN_SHEET, celebSheet: MONO_CELEBRATE_SHEET
+  };
+  if (id === 'sabueso') return {
+    idle: assets.sabuesoIdle, run: assets.sabuesoRun, punch: assets.sabuesoPunch, jump: assets.sabuesoJump,
+    kick: assets.sabuesoKick, standKick: assets.sabuesoKick, crouch: assets.sabuesoGuard,
+    head: null, celebrate: assets.sabuesoCelebrate, throw: assets.sabuesoPunch,
+    runSheet: SABUESO_RUN_SHEET, celebSheet: SABUESO_CELEBRATE_SHEET
+  };
+  if (id === 'snake') return {
+    idle: assets.snakeIdle, run: assets.snakeRun, punch: assets.snakePunch, jump: assets.snakeJump,
+    kick: assets.snakeKick, standKick: assets.snakeStandKick, crouch: assets.snakeCrouch,
+    head: null, celebrate: assets.snakeCelebrate, throw: assets.snakePunch,
+    runSheet: SNAKE_RUN_SHEET, celebSheet: SNAKE_CELEBRATE_SHEET
+  };
+  return {
+    idle: assets.playerIdle, run: assets.playerRun, punch: assets.playerPunch, jump: assets.playerJump,
+    kick: assets.playerKick, standKick: assets.playerStandKick, crouch: assets.playerCrouch,
+    head: assets.playerHead, celebrate: assets.playerCelebrate, throw: assets.playerPunch,
+    runSheet: RUN_SHEET, celebSheet: W_CELEBRATE_SHEET
+  };
+}
+
 function getActivePlayerSprites() {
   if (selectedAgentId === 'z' && assets.zIdle && assets.zIdle.width > 0) {
     return {
@@ -5110,17 +6044,7 @@ function getActivePlayerSprites() {
       celebrate: assets.genesisCelebrate
     };
   }
-  return {
-    idle: assets.playerIdle,
-    run: assets.playerRun,
-    punch: assets.playerPunch,
-    jump: assets.playerJump,
-    kick: assets.playerKick,
-    standKick: assets.playerStandKick,
-    crouch: assets.playerCrouch,
-    head: assets.playerHead,
-    celebrate: assets.playerCelebrate
-  };
+  return getCharacterSpritesById(selectedAgentId);
 }
 
 const J_WALK_SHEET = { frames: 8, frameWidth: 210, frameHeight: 288, pxPerFrame: 12 };
@@ -5130,23 +6054,23 @@ const Z_CELEBRATE_SHEET = { frames: 8, frameWidth: 270, frameHeight: 288 };
 const GENESIS_CELEBRATE_SHEET = { frames: 8, frameWidth: 224, frameHeight: 288 };
 
 function getActiveRunSheet() {
-  if (selectedAgentId === 'j') return J_WALK_SHEET;
-  if (selectedAgentId === 'z') return Z_RUN_SHEET;
-  if (selectedAgentId === 'genesis') return GENESIS_RUN_SHEET;
-  return RUN_SHEET;
+  return getCharacterSpritesById(selectedAgentId).runSheet || RUN_SHEET;
 }
 
 function getActiveCelebrateSheet() {
-  if (selectedAgentId === 'z') return Z_CELEBRATE_SHEET;
-  if (selectedAgentId === 'genesis') return GENESIS_CELEBRATE_SHEET;
-  return W_CELEBRATE_SHEET;
+  return getCharacterSpritesById(selectedAgentId).celebSheet || W_CELEBRATE_SHEET;
 }
 
 function getPlayerSprite() {
   const sp = getActivePlayerSprites();
+  if (player.state === 'charge') return sp.charge || sp.crouch;
+  if (player.state === 'throw') return sp.throw || sp.punch;
   if (player.state === 'flip') return sp.jump;
-  if (player.state === 'punch') return sp.punch;
+  if (player.state === 'punch') {
+    return (player.attackType === 'jumpPunch' && sp.jumpPunch) ? sp.jumpPunch : sp.punch;
+  }
   if (player.state === 'kick') {
+    if (player.attackType === 'jumpKick' && sp.jumpKick) return sp.jumpKick;
     return player.attackType === 'standKick' ? sp.standKick : sp.kick;
   }
   if (player.state === 'jump') return sp.jump;
@@ -5349,7 +6273,8 @@ function draw() {
     ctx.translate(doctorGen.x + doctorGen.w / 2, doctorGen.y + doctorGen.h / 2);
     ctx.scale(docFacingDraw * doctorGen.scaleX, doctorGen.scaleY);
 
-    if ((isSnake || isDrGenLevel()) && doctorGen.isFlipping) {
+    const hbDraw = getActiveHeroBossId();
+    if ((isSnake || isDrGenLevel() || (hbDraw && hbDraw !== 'j')) && doctorGen.isFlipping) {
       ctx.rotate(Math.abs(doctorGen.flipRotation));
       ctx.strokeStyle = doctorGen.phase === 2 ? 'rgba(239, 68, 68, 0.8)' : 'rgba(250, 204, 21, 0.8)';
       ctx.lineWidth = 4;
@@ -5363,7 +6288,15 @@ function draw() {
     if (doctorGen.invincibleTimer % 4 < 2) {
       const docUsingRunSheet = !doctorGen.isCharging && (doctorGen.state === 'run' || doctorGen.state === 'walk');
       let docSprite = assets.docIdle;
-      if (isDivan) {
+      if (hbDraw) {
+        const hbSp = getCharacterSpritesById(hbDraw);
+        if (doctorGen.state === 'flip' || doctorGen.state === 'jump') docSprite = hbSp.jump;
+        else if (doctorGen.state === 'throw' || doctorGen.state === 'punch') docSprite = hbSp.punch;
+        else if (doctorGen.state === 'kick') docSprite = doctorGen.isGrounded ? hbSp.standKick : hbSp.kick;
+        else if (docUsingRunSheet) docSprite = hbSp.run;
+        else if (doctorGen.state === 'crouch') docSprite = hbSp.crouch;
+        else docSprite = hbSp.idle;
+      } else if (isDivan) {
         if (doctorGen.state === 'jump') docSprite = assets.divanJump;
         else if (doctorGen.state === 'throw') docSprite = assets.divanThrow;
         else if (doctorGen.state === 'punch' || doctorGen.state === 'kick') docSprite = assets.divanPunch;
@@ -5408,7 +6341,9 @@ function draw() {
       const docDrawH = doctorGen.isCrouching ? doctorGen.crouchH * 1.22 : doctorGen.h;
       const docDrawW = docUsingRunSheet
         ? Math.round(docDrawH * (bossRunSheet.frameWidth / bossRunSheet.frameHeight))
-        : (doctorGen.state === 'idle' ? doctorGen.w : Math.round(docDrawH));
+        : ((hbDraw === 'j' || hbDraw === 'genesis') && docSprite && docSprite.width > 0 && docSprite.height > 0
+          ? Math.round(docDrawH * (docSprite.width / docSprite.height))
+          : (doctorGen.state === 'idle' ? doctorGen.w : Math.round(docDrawH)));
 
       const bossShieldActive = !isBossVulnerable();
       ctx.shadowColor = bossShieldActive
@@ -5538,6 +6473,14 @@ function draw() {
       );
     } else {
       ctx.drawImage(currentSprite, -drawW / 2, -drawH / 2, drawW, drawH);
+      if (!playerCelebrating && (player.isCharging || (player.airInvulnerable && !player.isGrounded))) {
+        ctx.strokeStyle = player.isCharging ? 'rgba(250, 204, 21, 0.90)' : 'rgba(56, 189, 248, 0.85)';
+        ctx.lineWidth = 3.5;
+        ctx.beginPath();
+        if (player.isCharging) ctx.arc(10, -4, player.w * 0.72, -0.85, 0.85);
+        else ctx.ellipse(0, 0, player.w * 0.62, player.h * 0.56, 0, 0, Math.PI * 2);
+        ctx.stroke();
+      }
       if (player.twoFistHammer && player.attackType === 'hammer' && player.attackTimer > 6) {
         ctx.strokeStyle = 'rgba(245, 158, 11, 0.92)';
         ctx.lineWidth = 5;
@@ -5656,18 +6599,23 @@ function draw() {
     ctx.fill();
 
     if (bossCelebrateAsset.complete && bossCelebrateAsset.width > 0) {
-      const frame = getCelebrateFrame(cinematicTimer);
-      const sx = frame * bossCelebrateSheet.frameWidth;
       const drawH = 205;
-      const drawW = Math.round(drawH * (bossCelebrateSheet.frameWidth / bossCelebrateSheet.frameHeight));
       const bounce = -Math.abs(Math.sin(cinematicTimer * 0.28)) * 5;
       ctx.shadowColor = '#facc15';
       ctx.shadowBlur = 22;
-      ctx.drawImage(
-        bossCelebrateAsset,
-        sx, 0, bossCelebrateSheet.frameWidth, bossCelebrateSheet.frameHeight,
-        Math.round((canvas.width - drawW) / 2), Math.round(184 + bounce), drawW, drawH
-      );
+      if (getActiveHeroBossId() === 'j') {
+        const drawW = Math.round(drawH * (bossCelebrateAsset.width / bossCelebrateAsset.height));
+        ctx.drawImage(bossCelebrateAsset, Math.round((canvas.width - drawW) / 2), Math.round(184 + bounce), drawW, drawH);
+      } else {
+        const frame = getCelebrateFrame(cinematicTimer);
+        const sx = frame * bossCelebrateSheet.frameWidth;
+        const drawW = Math.round(drawH * (bossCelebrateSheet.frameWidth / bossCelebrateSheet.frameHeight));
+        ctx.drawImage(
+          bossCelebrateAsset,
+          sx, 0, bossCelebrateSheet.frameWidth, bossCelebrateSheet.frameHeight,
+          Math.round((canvas.width - drawW) / 2), Math.round(184 + bounce), drawW, drawH
+        );
+      }
       ctx.shadowBlur = 0;
     }
     ctx.restore();
@@ -5704,6 +6652,7 @@ function gameLoop(now) {
     steps++;
   }
   syncTouchControlsVisibility();
+  if (gameState === 'character_select') animateCharacterCarousel3D(false);
   draw();
   requestAnimationFrame(gameLoop);
 }
@@ -5712,7 +6661,9 @@ updateShurikenUI();
 updateContinuesUI();
 const agenteParam = (urlParams.get('agente') || '').toLowerCase().trim();
 if (agenteParam && AGENTS_ROSTER.some(a => a.id === agenteParam)) {
+  const agObj = getAgentSpec(agenteParam);
   selectedAgentId = agenteParam;
+  activeFactionTab = agObj.faction === 'villain' ? 'villain' : 'agent';
   unlockAgent(agenteParam);
 }
 if (demoParam === 'select') {
