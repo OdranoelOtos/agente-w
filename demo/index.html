@@ -5671,8 +5671,8 @@ function damagePlayer(amount, px, py, color) {
 }
 
 function isBossVulnerable() {
+  if (isDrGenLevel()) return selectedAgentId === 'w';
   if (isPlayingVillain()) return true;
-  if (isDrGenLevel() && (selectedAgentId === 'z' || selectedAgentId === 'j')) return false;
   if (isPanteraLevel()) return !doctorGen.isCharging;
   if (isMonoLevel()) return doctorGen.isGrounded;
   return true;
@@ -5680,15 +5680,26 @@ function isBossVulnerable() {
 
 function applyBossDamage(damage, hx, hy, invFrames = 18) {
   if (isDrGenLevel() && selectedAgentId === 'genesis') return false;
-  if (isDrGenLevel() && (selectedAgentId === 'z' || selectedAgentId === 'j')) {
-    const blockedCode = selectedAgentId === 'z' ? 'AGENTE Z' : 'AGENTE J';
-    playSound('empty');
-    spawnHitParticles(hx, hy, selectedAgentId === 'z' ? '#a855f7' : '#f59e0b');
+  if (isDrGenLevel() && selectedAgentId !== 'w') {
+    const spec = getAgentSpec(selectedAgentId);
+    const reflectedDamage = damage * 2;
+    doctorGen.invincibleTimer = invFrames;
+    doctorGen.scaleX = 1.15;
+    doctorGen.scaleY = 0.85;
+    spawnHitParticles(hx, hy, '#c084fc');
     const bs = document.getElementById('boss-state-text');
     if (bs) {
-      bs.innerText = `🛡️ DR. GEN INMUNE A ${blockedCode} — USA OTRO AGENTE`;
-      bs.style.color = selectedAgentId === 'z' ? '#c084fc' : '#fbbf24';
+      bs.innerText = `🪞 REBOTE DEL DR. GEN: x2 DAÑO (${reflectedDamage}) A ${spec.code} — SOLO AGENTE W PUEDE VENCERLO`;
+      bs.style.color = '#f43f5e';
     }
+    player.hp -= reflectedDamage;
+    player.invincibleTimer = Math.max(player.invincibleTimer, 24);
+    setPlayerExpression('hurt', 32);
+    player.scaleX = 1.15;
+    player.scaleY = 0.85;
+    playSound('hit');
+    spawnHitParticles(player.x + player.w / 2, player.y + player.h * 0.45, '#ef4444');
+    checkGameOver();
     return false;
   }
   if (!isBossVulnerable()) {
